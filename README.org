@@ -1,0 +1,9 @@
+"If you want to know exactly how it works, then
+build a prototype ='from scratch'= with nearly =bare=
+std libs only."
+A small neural network library written in C.
+It is mainly for learning how neural networks
+work, not for building production software.
+Ref to tsoding's implementation but with headless
+(no gui) design.
+Ref:[[https://github.com/tsoding/nn.h][Tsoding's 'nn.h' on github]]
