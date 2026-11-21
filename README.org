@@ -1,6 +1,6 @@
 #+begin_src quote
   "If you want to know exactly how it works, then
-  build a prototype ='from scratch'= with nearly =bare=
+  build a prototype 'from scratch' with nearly bare
   std libs only."
 #+end_src
 * Intro
