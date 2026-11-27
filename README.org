@@ -7,7 +7,7 @@
 - A small neural network library written in C.
   It is mainly for learning how neural networks
   work, not for building production software.
-  Ref to tsoding's implementation but with headless
+  Ref to tinymnist's implementation but with headless
   (no gui) design.
 * Reference
-- Ref:[[https://github.com/tsoding/nn.h][Tsoding's 'nn.h' on github]]
+- Ref:https://github.com/itskonrad/tinymnist.git
