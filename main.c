@@ -105,6 +105,10 @@ void read_mnist_labels(const char *filename, unsigned char **labels,
   return;
 }
 
+void shuffle_data(unsigned char *images, unsigned char *labels, int n) {
+
+}
+
 int main() {
   NetWork net;          // create a net(hidden layer + output layer)
   InputData data = {0}; // the input data as Train data(?), target objects(?)
