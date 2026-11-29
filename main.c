@@ -2,7 +2,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
-
 #define LEARNING_RATE 0.0005f
 #define INPUT_SIZE 784
 #define HIDDEN_SIZE 256
@@ -86,6 +85,26 @@ void read_mnist_images(const char *filename, unsigned char **images,
   return;
 }
 
+// read labels as data, put them in the "Input data"
+void read_mnist_labels(const char *filename, unsigned char **labels,
+                       int *nLabels) {
+  FILE *file = fopen(filename, "rb");
+  if (!file) {
+    exit(1);
+  }
+
+  int temp;
+  fread(&temp, sizeof(int), 1, file);
+  fread(nLabels, sizeof(int), 1, file);
+  *nLabels = __builtin_bswap32(*nLabels);
+
+  // base on 'nLabels' to read all the Labels to 'unsigned char **labels'
+  *labels = malloc(*nLabels);
+  fread(*labels, sizeof(unsigned char), *nLabels, file);
+  fclose(file);
+  return;
+}
+
 int main() {
   NetWork net;          // create a net(hidden layer + output layer)
   InputData data = {0}; // the input data as Train data(?), target objects(?)
@@ -102,6 +121,7 @@ int main() {
 
   // read the mnist images
   read_mnist_images(TRAIN_IMG_PATH, &data.images, &data.nImages);
+  read_mnist_labels(TRAIN_LBL_PATH, &data.label, &data.nImages);
 
   return 0;
 }
