@@ -13,17 +13,17 @@
 #define TRAIN_SPLIT 0.8
 #define EPOCHS 20
 
-// a layer in 全连接(dense)层
-// *weight_momentum: 权重的动量(速度)缓存(用于优化器)
-// *weight: 权重矩阵(二维动态数组)
-// *biases: 偏置矩阵
-// *bias_momentum: 偏置矩阵的动量(速度)缓存(用于优化器)
+// a dense layer's struct
+// *weight_momentum matrix for optimization
+// *weight matrix
+// *biases matrix
+// *bias_momentum matrix for optimization
 typedef struct {
   float *weight, *biases, *weight_momentum, *bias_momentum;
   int input_size, output_size;
 } Layer;
 
-// Network由hidden Layer和output Layer组成
+// Network consists of the hidden Layer & output Layer
 typedef struct {
   Layer hidden, output;
 } NetWork;
@@ -34,26 +34,28 @@ typedef struct {
   int nImages;                    // the number of the images
 } InputData;
 
-// TODO: 多加几层神经网络,用参数控制,观察效果
-// 初始化前馈神经网络的一个Layer
-// Layer:hidden层和output层,
-// in_size:输入的神经元个数(输入的数据的维度),
-// out_size:输出的数据的维度
+// TODO: add more layers
+// ini a Layer
+// Layer: hidden layer & output layer
+// in_size: the layer's input data's size
+// out_size: the layer's output data's size
 void init_layer(Layer *layer, int in_size, int out_size) {
   int n = in_size * out_size;
   float scale = sqrtf(2.0f / in_size);
 
   layer->input_size = in_size;
   layer->output_size = out_size;
-  layer->weight = malloc(n * sizeof(float));       // 权重矩阵初始化,脏数据
-  layer->biases = calloc(out_size, sizeof(float)); // 偏置矩阵初始化为0
-  layer->weight_momentum =
-      calloc(n, sizeof(float)); // 权重矩阵动量缓存矩阵(用于算法优化)
+  layer->weight =
+      malloc(n * sizeof(float)); // init weight matrix(with dirty data)
+  layer->biases =
+      calloc(out_size, sizeof(float)); // init the weight-biases matrix all as 0
+  layer->weight_momentum = calloc(n, sizeof(float)); // weight momentum matrix
   layer->bias_momentum =
-      calloc(out_size, sizeof(float)); // 偏置矩阵动量缓存矩阵(用于算法优化)
+      calloc(out_size, sizeof(float)); // biases momentum matrix
 
-  // 给权重矩阵初始化权重
-  // 目标是信号在前向传播时不消失,也不爆炸
+  // init weight for the weight matrix
+  // we should gurattee the signal not bomb or weak in the progress of
+  // forwarding
   for (int i = 0; i < n; i++) {
     layer->weight[i] = ((float)rand() / RAND_MAX - 0.5f) * 2 * scale;
   }
@@ -108,54 +110,55 @@ void read_mnist_labels(const char *filename, unsigned char **labels,
   return;
 }
 
-// n为image的总数量
+// nImages: the number of the images
 void shuffle_data(unsigned char *images, unsigned char *labels, int nImages) {
-  for (int i = nImages - 1; i > 0; i--) {  // i从nImages-1..1遍历
-    int j = rand() % (i + 1);              // 从0..i的随机数作为j
-    for (int k = 0; k < INPUT_SIZE; k++) { // 一个像素点一个像素点地交换
+  for (int i = nImages - 1; i > 0; i--) {  // i iter form nImages-1 to 1
+    int j = rand() % (i + 1);              // get a random num between 0..i
+    for (int k = 0; k < INPUT_SIZE; k++) { // swap pixel by pixel
       // exchange the "[i * INPUT_SIZE + k]" "[j * INPUT_SIZE + k]"
-      // 交换第i张和第j张照片
+      // swap the NO.i & NO.j of the photo
       unsigned char temp = images[i * INPUT_SIZE + k];
       images[i * INPUT_SIZE + k] = images[j * INPUT_SIZE + k];
       images[j * INPUT_SIZE + k] = temp;
     }
-    // 交换第i张和第j张的label
+    // swap the label of the NO.i & NO.j
     unsigned char temp = labels[i];
     labels[i] = labels[j];
     labels[j] = temp;
   }
 }
 
-// 向前传播
+// spread forward
 void forward(Layer *layer, float *input, float *output, int relu) {
-  // 给这一层layer的output加上基础的偏置
+  // add biases for this layer
   for (int i = 0; i < layer->output_size; i++) {
     output[i] = layer->biases[i];
   }
 
-  // 遍历此层layer的input数据
+  // iter this layer's input data
   for (int j = 0; j < layer->input_size; j++) {
     float in_j = input[j];
-    if (in_j == 0.0f) { // 若遇到像素值为0,结果恒为0,不处理
+    if (in_j == 0.0f) { // when encounter 0, result must be 0, so skip it
       continue;
     }
-    // 获得该层对应行的权重数组,累积计算为一个output权重
+    // get this layer's weight array, acc them as an "output" weight
     float *weight_row = &layer->weight[j * layer->output_size];
-    // 计算该行总权重,收集为一个output权重
+    // cal this line's total weight, collect as a output weight
     for (int i = 0; i < layer->output_size; i++) {
       output[i] += in_j * weight_row[i];
     }
   }
 }
 
-// 训练神经网络的主函数
+// the main function for training this neural network
 float *train(NetWork *net, float *input, int label, float lr) {
-  static float final_output[OUTPUT_SIZE]; // 输出层最终输出
-  float hidden_output[OUTPUT_SIZE];       // 隐藏层输出
+  static float final_output[OUTPUT_SIZE]; // the output of the output layer
+  float hidden_output[OUTPUT_SIZE];       // the output of the hidden layer
   float output_grad[OUTPUT_SIZE] = {0},
-        hidden_grad[HIDDEN_SIZE] = {0}; // 输出和隐藏层的梯度
+        hidden_grad[HIDDEN_SIZE] = {
+            0}; // the gradient of the hidden and the output layer
 
-  // 前向传播
+  // spread forward
   forward(&net->hidden, input, hidden_output, 1);
   float a = 1;
   return &a;
@@ -179,23 +182,24 @@ int main() {
   read_mnist_images(TRAIN_IMG_PATH, &data.images, &data.nImages);
   read_mnist_labels(TRAIN_LBL_PATH, &data.labels, &data.nImages);
 
-  // randomly wash the data: shffle data
+  // randomly wash the data: shffle the data
   shuffle_data(data.images, data.labels, data.nImages);
 
-  // train_size:用来train的数据集比例;test_size:用来test的数据集比例
+  // train_size:set the size of the training datas;test_size:set the size of the
+  // datas for test
   int train_size = (int)(data.nImages * TRAIN_SPLIT);
   int test_size = data.nImages - train_size;
 
-  // 开始 EPOCHS 个轮次的训练
+  // training for EPOCHS
   for (int epoch; epoch < EPOCHS; epoch++) {
     start = clock();
     shuffle_data(data.images, data.labels, train_size);
-    float total_loss = 0;                    // 计算损失率
-    for (int i = 0; i < train_size; i++) {   // 遍历每张图片
-      for (int k = 0; k < INPUT_SIZE; k++) { // 遍历每张图片的INPUT_SIZE个像素
+    float total_loss = 0;                  // loss rate
+    for (int i = 0; i < train_size; i++) { // iter every picture's pixel
+      for (int k = 0; k < INPUT_SIZE;
+           k++) { // iter evey pic.'s INPUT_SIZE pixels
         img[k] = data.images[i * INPUT_SIZE + k] /
-                 255.0f; // 把一个图片像素0-255映射到0-1
-
+                 255.0f; // remap a picture's pixels form 0-255 to 0-1
         float *final_output = train();
       }
     }
